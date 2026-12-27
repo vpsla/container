@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Danh sách container cắt/bấm seal</title>
 <style>
 :root{--desk:#dfe5ea;--paper:#fff;--ink:#000;--head:#daeaf7;--accent:#0b4f8a;--on-accent:#fff;--warn:#b42318;--line:#c5ced6;--ok:#2d6a3e;color-scheme:light}
@@ -64,6 +64,73 @@ table.scant{table-layout:auto;font:14px system-ui,sans-serif;min-width:720px}
 .st.ok{color:var(--ok)}.st.warn{color:#9a6700}.st.bad{color:var(--warn)}
 @media (prefers-color-scheme:dark){.st.warn{color:#f0c36a}}
 #scanMsg{font-size:14px}
+nav .s{display:none}
+.seg{display:inline-flex}
+.seg button{padding:7px 14px;font-size:14px;border-radius:0}
+.seg button:first-child{border-radius:6px 0 0 6px;border-right-width:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+nav .ic{margin-right:4px}
+@media (max-width:760px){
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;flex-wrap:nowrap;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5}
+  body.kb nav{display:none}
+  nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;font-size:11px;min-height:54px;justify-content:center}
+  nav .ic{font-size:20px;line-height:1.1;margin:0}
+  nav .l{display:none} nav .s{display:inline}
+  nav button.main{background:transparent;color:var(--accent)}
+  nav #btnExport.main{background:var(--accent);color:var(--on-accent)}
+  .meta{gap:8px;padding-top:8px}
+  .seg button{padding:9px 16px}
+  input,select{font-size:16px}
+  .rowbtns button{padding:12px 14px}
+  table.sum{width:100%}
+  table.sum th{font-size:14px} table.sum td{padding:0 4px;font-size:17px}
+  dialog{max-height:92vh;max-height:92dvh}
+  .sbody{max-height:62vh;max-height:62dvh}
+  #list{max-height:50vh;max-height:50dvh}
+  .scant td input,.scant td select{font-size:16px}
+  table.scant{min-width:0;display:block}
+  .scant tbody{display:block} .scant thead{display:none}
+  .scant tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
+  .scant td{display:block;border:0;padding:0;width:auto!important;min-width:0!important}
+  .scant td::before{content:attr(data-l);display:block;font-size:11px;opacity:.65}
+  .scant td:nth-child(3),.scant td:nth-child(6),.scant td:nth-child(7){grid-column:1/-1}
+  .scant td input:not([type=checkbox]),.scant td select{border:1.5px solid var(--line);border-radius:8px;height:42px;background:var(--paper)}
+  .scant td.dv::after{top:auto;bottom:13px;transform:none}
+  .scant td.st{padding:2px 0}
+  .scant td.st::before{display:none}
+  .scant td.stt{align-self:center}
+}
+/* Dạng thẻ cho từng dòng container (mọi màn hình) */
+  body.cards .wrap{padding:0 8px 8px}
+  body.cards main{min-width:0;padding:14px 10px}
+  body.cards h1{font-size:19px}
+  body.cards .date{margin:0 0 12px;text-align:center;font-size:14px}
+  body.cards .area{font-size:16px}
+  body.cards #area{width:100%}
+  body.cards #sheet,body.cards #sheet tbody{display:block}
+  body.cards #sheet thead,body.cards #sheet colgroup{display:none}
+  body.cards #sheet tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;border:1.5px solid var(--ink);border-radius:10px;padding:10px;margin-bottom:12px}
+  body.cards #sheet td{display:block;border:0;height:auto;text-align:left;overflow:visible;position:relative;padding:0}
+  body.cards #sheet td::before{content:attr(data-l);display:block;font:600 12px system-ui,sans-serif;opacity:.65;margin-bottom:2px}
+  body.cards #sheet td:nth-child(1),body.cards #sheet td:nth-child(2),body.cards #sheet td:nth-child(9){grid-column:1/-1}
+  body.cards #sheet td:nth-child(8){order:5} body.cards #sheet td:nth-child(5){order:4}
+  body.cards #sheet td:nth-child(6){order:6} body.cards #sheet td:nth-child(7){order:7} body.cards #sheet td:nth-child(9){order:8}
+  body.cards #sheet td:nth-child(3){order:2} body.cards #sheet td:nth-child(4){order:3}
+  body.cards #sheet td.stt{font-weight:bold;font-size:16px;padding:0}
+  body.cards #sheet td.stt::before{content:"Dòng ";display:inline;font:inherit;opacity:1}
+  body.cards #sheet td input,body.cards #sheet td select{height:44px;border:1.5px solid var(--line);border-radius:8px;text-align:left;text-align-last:left;padding:0 12px;font-size:17px;background:var(--paper)}
+  body.cards #sheet td:nth-child(2) input{font-size:21px;font-weight:bold;letter-spacing:.04em}
+  body.cards #sheet td.dv::after{top:auto;bottom:15px;transform:none;right:12px}
+  body.cards #sheet td.tick{border:1.5px solid var(--line);border-radius:8px;min-height:60px;text-align:center;padding:4px 0;font-size:26px;line-height:1.1}
+  body.cards #sheet td.tick[aria-checked="true"]{background:var(--head);border-color:var(--accent)}
+  body.cards #sheet td.tick::before{font-size:13px}
+body.cards main{max-width:600px}
+@media (max-width:760px){
+  /* Xem cả tờ giấy vừa màn hình, dùng 2 ngón để phóng to */
+  body.fit .wrap{padding:0 12px 8px}
+}
 .rowbtns{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
 dialog{width:min(640px,94vw);max-height:86vh;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -84,22 +151,25 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </head>
 <body>
 <nav>
-  <button id="btnMgr" class="main">☰ Quản lý bảng</button>
-  <button id="btnNew">+ Bảng mới</button>
-  <button id="btnScan">📷 Nhận diện ảnh</button>
-  <button id="btnUndo" title="Ctrl+Z">↶ Lùi lại</button>
-  <button id="btnRedo" title="Ctrl+Y">Tiến lên ↷</button>
-  <button id="btnExport" class="main">Xuất ảnh</button>
+  <button id="btnMgr" class="main"><span class="ic">☰</span><span class="l">Quản lý bảng<span id="mgrN"></span></span><span class="s">Bảng</span></button>
+  <button id="btnNew"><span class="ic">＋</span><span class="l">Bảng mới</span><span class="s">Mới</span></button>
+  <button id="btnScan"><span class="ic">📷</span><span class="l">Nhận diện ảnh</span><span class="s">Ảnh</span></button>
+  <button id="btnUndo" title="Ctrl+Z"><span class="ic">↶</span><span class="l">Lùi lại</span><span class="s">Lùi</span></button>
+  <button id="btnRedo" title="Ctrl+Y"><span class="ic">↷</span><span class="l">Tiến lên</span><span class="s">Tiến</span></button>
+  <button id="btnExport" class="main"><span class="ic">⬇</span><span class="l">Xuất ảnh</span><span class="s">Xuất</span></button>
 </nav>
 <div class="meta">
   <label>Ngày của bảng: <input type="date" id="dateIn"></label>
   <span id="saved" role="status" aria-live="polite"></span>
+  <div class="seg" role="group" aria-label="Giao diện">
+    <button id="vSheet" type="button">▦ Bảng</button><button id="vCard" type="button">☰ Thẻ</button>
+  </div>
 </div>
 <div class="wrap"><main>
   <p class="date" id="date"></p>
   <h1>DANH SÁCH CONTAINER CẮT/BẤM SEAL</h1>
   <div class="area">Tại khu vực: <input id="area" autocomplete="off" aria-label="Khu vực"></div>
-  <table>
+  <table id="sheet">
     <colgroup id="cols"></colgroup>
     <thead>
       <tr><th rowspan="2">STT</th><th rowspan="2">CONTAINER</th><th rowspan="2">ISO</th><th rowspan="2">SEAL</th><th rowspan="2">VỊ TRÍ</th><th colspan="2">TÁC NGHIỆP</th><th rowspan="2">LOẠI HÀNG</th><th rowspan="2">GHI CHÚ</th></tr>
@@ -163,6 +233,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 const KEY = "seal-tables-v1";
 const COLS = 8;                       // 0 container, 1 ISO, 2 seal, 3 vị trí, 4 cắt, 5 bấm, 6 loại hàng, 7 ghi chú
 const KIND = ["text","select","text","text","tick","tick","select","text"];
+const LABELS = ["Container","ISO","Seal","Vị trí","Cắt","Bấm","Loại hàng","Ghi chú"];
 const OPTS = {1:["20","40"], 6:["Hàng nhập","Hàng xuất"]};
 const W = [100,330,120,330,330,170,170,250,280];   // STT + 8 cột
 const MIN_ROWS = 13;
@@ -270,7 +341,7 @@ function syncBtns(){
   const x = H();
   $("btnUndo").disabled = !(x.idx > 0 || timer);
   $("btnRedo").disabled = !(x.idx < x.stack.length - 1 && !timer);
-  $("btnMgr").textContent = `☰ Quản lý bảng (${Object.keys(state.tables).length})`;
+  $("mgrN").textContent = ` (${Object.keys(state.tables).length})`;
 }
 function applySnap(s){
   const t = cur(), o = JSON.parse(s);
@@ -292,6 +363,7 @@ function buildRow(r, i){
   tr.append(h("td", {className:"stt", textContent:i+1}));
   for (let c = 0; c < COLS; c++){
     const td = h("td"), val = r[c], kind = KIND[c];
+    td.dataset.l = LABELS[c];
     let el;
     if (kind === "text"){
       el = h("input", {value:val, autocomplete:"off", spellcheck:false});
@@ -574,8 +646,10 @@ function renderScan(){
     const sel = h("select"); sel.add(new Option("","")); ["20","40"].forEach(o => sel.add(new Option(o,o))); sel.value = x.iso;
     sel.onchange = () => x.iso = sel.value;
     setSt();
-    tb.append(h("tr", {}, h("td", {className:"chk"}, chk), h("td", {className:"stt", textContent:"Ảnh " + x.img}),
-      mk("container"), h("td", {className:"dv"}, sel), mk("seal"), mk("pos"), stCell));
+    const tr = h("tr", {}, h("td", {className:"chk"}, chk), h("td", {className:"stt", textContent:"Ảnh " + x.img}),
+      mk("container"), h("td", {className:"dv"}, sel), mk("seal"), mk("pos"), stCell);
+    ["Thêm","Ảnh","Container","ISO","Seal","Vị trí",""].forEach((l, k) => tr.children[k].dataset.l = l);
+    tb.append(tr);
   });
   const head = h("thead", {}, h("tr", {}, ...["Thêm","Ảnh","Container","ISO","Seal","Vị trí","Kiểm tra"].map(t => h("th", {textContent:t}))));
   box.append(h("table", {className:"scant"}, head, tb)); upd();
@@ -666,6 +740,25 @@ $("applyScan").onclick = () => {
   touch(true); renderTable();
   scanRes = []; renderScan(); $("scanMsg").textContent = ""; $("scan").close();
 };
+
+/* ---------- Giao diện điện thoại: dạng thẻ / dạng bảng giấy vừa màn hình ---------- */
+const narrowMQ = matchMedia("(max-width:760px)");
+let viewMode = ["card","sheet"].includes(LS.get("seal-view")) ? LS.get("seal-view") : "";   // rỗng = tự chọn theo màn hình
+const curView = () => viewMode || (narrowMQ.matches ? "card" : "sheet");
+function applyView(){
+  const v = curView(), fit = narrowMQ.matches && v === "sheet";
+  document.body.classList.toggle("cards", v === "card");
+  document.body.classList.toggle("fit", fit);
+  document.querySelector("main").style.zoom = fit ? Math.min(1, (innerWidth - 24) / 980) : "";
+  $("vCard").setAttribute("aria-pressed", v === "card"); $("vSheet").setAttribute("aria-pressed", v === "sheet");
+}
+for (const [id, v] of [["vSheet","sheet"],["vCard","card"]]) $(id).onclick = () => { viewMode = v; LS.set("seal-view", v); applyView(); };
+narrowMQ.addEventListener("change", applyView); addEventListener("resize", applyView);
+// Ẩn thanh nút dưới cùng khi đang gõ để không che bàn phím
+const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|SELECT)$/.test(a.tagName) && !a.closest("dialog"); };
+document.addEventListener("focusin", () => document.body.classList.toggle("kb", typing()));
+document.addEventListener("focusout", () => setTimeout(() => document.body.classList.toggle("kb", typing()), 120));
+applyView();
 
 navigator.storage?.persist?.();      // xin trình duyệt không tự dọn dữ liệu
 renderTable(); persist();
