@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dfe5ea">
+<script>try{const t=localStorage.getItem("seal-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Danh sách container cắt/bấm seal</title>
 <style>
-:root{--desk:#dfe5ea;--paper:#fff;--ink:#000;--head:#daeaf7;--accent:#0b4f8a;--on-accent:#fff;--warn:#b42318;--line:#c5ced6;--ok:#2d6a3e;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--desk:#12171c;--paper:#1c232b;--ink:#eef2f6;--head:#26384a;--accent:#8cc4f2;--on-accent:#08131d;--warn:#ff9a90;--line:#3a4653;--ok:#8fd3a2;color-scheme:dark}}
+:root{--desk:#dfe5ea;--paper:#fff;--ink:#000;--head:#daeaf7;--accent:#0b4f8a;--on-accent:#fff;--warn:#b42318;--line:#c5ced6;--ok:#2d6a3e;--amber:#9a6700;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#12171c;--paper:#1c232b;--ink:#eef2f6;--head:#26384a;--accent:#8cc4f2;--on-accent:#08131d;--warn:#ff9a90;--line:#3a4653;--ok:#8fd3a2;--amber:#f0c36a;color-scheme:dark}}
+:root[data-theme="dark"]{--desk:#12171c;--paper:#1c232b;--ink:#eef2f6;--head:#26384a;--accent:#8cc4f2;--on-accent:#08131d;--warn:#ff9a90;--line:#3a4653;--ok:#8fd3a2;--amber:#f0c36a;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--desk);color:var(--ink);font-family:"Times New Roman",Tinos,serif}
 button,input,select{font:inherit}
@@ -61,11 +64,11 @@ table.scant{table-layout:auto;font:14px system-ui,sans-serif;min-width:720px}
 .scant td:nth-child(4){min-width:84px}
 .scant td:nth-child(3){min-width:150px}
 .st{font-size:13px;text-align:left;padding:0 6px}
-.st.ok{color:var(--ok)}.st.warn{color:#9a6700}.st.bad{color:var(--warn)}
-@media (prefers-color-scheme:dark){.st.warn{color:#f0c36a}}
+.st.ok{color:var(--ok)}.st.warn{color:var(--amber)}.st.bad{color:var(--warn)}
 #scanMsg{font-size:14px}
 nav .s{display:none}
 .seg{display:inline-flex}
+#btnTheme{padding:7px 12px;font-size:14px}
 .seg button{padding:7px 14px;font-size:14px;border-radius:0}
 .seg button:first-child{border-radius:6px 0 0 6px;border-right-width:0}
 .seg button:last-child{border-radius:0 6px 6px 0}
@@ -84,6 +87,7 @@ nav .ic{margin-right:4px}
   nav #btnExport.main{background:var(--accent);color:var(--on-accent)}
   .meta{gap:8px;padding-top:8px}
   .seg button{padding:9px 16px}
+  #btnTheme{padding:9px 12px}
   input,select{font-size:16px}
   .rowbtns button{padding:12px 14px}
   table.sum{width:100%}
@@ -167,6 +171,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <div class="meta">
   <label>Ngày của bảng: <input type="date" id="dateIn"></label>
   <span id="saved" role="status" aria-live="polite"></span>
+  <button id="btnTheme" type="button"></button>
   <div class="seg" role="group" aria-label="Giao diện">
     <button id="vSheet" type="button">▦ Bảng</button><button id="vCard" type="button">☰ Thẻ</button>
   </div>
@@ -784,6 +789,20 @@ const typing = () => { const a = document.activeElement; return !!a && /^(INPUT|
 document.addEventListener("focusin", () => document.body.classList.toggle("kb", typing()));
 document.addEventListener("focusout", () => setTimeout(() => document.body.classList.toggle("kb", typing()), 120));
 applyView();
+
+/* ---------- Giao diện sáng / tối / tự động ---------- */
+const THEMES = ["auto","light","dark"], THEME_LABEL = {auto:"🌓 Tự động", light:"☀ Sáng", dark:"🌙 Tối"};
+let theme = THEMES.includes(LS.get("seal-theme")) ? LS.get("seal-theme") : "auto";
+function applyTheme(){
+  const root = document.documentElement;
+  if (theme === "auto") root.removeAttribute("data-theme"); else root.dataset.theme = theme;
+  $("btnTheme").textContent = THEME_LABEL[theme];
+  $("btnTheme").title = "Giao diện: " + THEME_LABEL[theme].slice(2) + " (bấm để đổi)";
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue("--desk").trim();
+}
+$("btnTheme").onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; LS.set("seal-theme", theme); applyTheme(); };
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change", applyTheme);
+applyTheme();
 
 navigator.storage?.persist?.();      // xin trình duyệt không tự dọn dữ liệu
 renderTable(); persist();
