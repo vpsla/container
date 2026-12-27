@@ -75,6 +75,8 @@ nav .ic{margin-right:4px}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   nav{position:fixed;top:auto;bottom:0;left:0;right:0;flex-wrap:nowrap;gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5}
   body.kb nav{display:none}
+  body #jump{bottom:calc(78px + env(safe-area-inset-bottom))}
+  body.kb #jump{bottom:16px}
   nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;font-size:11px;min-height:54px;justify-content:center}
   nav .ic{font-size:20px;line-height:1.1;margin:0}
   nav .l{display:none} nav .s{display:inline}
@@ -131,6 +133,10 @@ body.cards main{max-width:600px}
   /* Xem cả tờ giấy vừa màn hình, dùng 2 ngón để phóng to */
   body.fit .wrap{padding:0 12px 8px}
 }
+#jump{display:none;position:fixed;right:12px;bottom:20px;z-index:4;padding:11px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+body.cards #jump{display:inline-flex}
+@keyframes flash{from{box-shadow:0 0 0 5px var(--accent)}to{box-shadow:0 0 0 0 transparent}}
+.flash{animation:flash 1.4s ease-out}
 .rowbtns{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
 dialog{width:min(640px,94vw);max-height:86vh;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -187,6 +193,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="rowbtns"><button id="addRow">+ Thêm dòng</button><button id="delRow">− Xóa dòng cuối</button></div>
 </main></div>
 
+<button id="jump" type="button" aria-label="Xuống dòng mới nhất đã nhập">⤓ Dòng mới nhất</button>
+
 <dialog id="mgr">
   <div class="dhead"><h2>Quản lý bảng</h2><button id="mgrClose">Đóng</button></div>
   <div class="dbar">
@@ -236,7 +244,8 @@ const KIND = ["text","select","text","text","tick","tick","select","text"];
 const LABELS = ["Container","ISO","Seal","Vị trí","Cắt","Bấm","Loại hàng","Ghi chú"];
 const OPTS = {1:["20","40"], 6:["Hàng nhập","Hàng xuất"]};
 const W = [100,330,120,330,330,170,170,250,280];   // STT + 8 cột
-const MIN_ROWS = 13;
+const MIN_ROWS = 13;      // chỉ dùng để đệm dữ liệu mẫu lần đầu
+const NEW_ROWS = 5;       // số dòng của bảng mới
 // Dữ liệu mẫu cho lần chạy đầu tiên: [container, seal, loại hàng]
 const SEED = [
   ["OOCU7841469","Xong1",""],["SNBU8508321","Xong0","Hàng xuất"],["SNBU8235470","Xong1","Hàng xuất"],
@@ -274,7 +283,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 function newTable(date, area = "", rows){
   const id = uid();
   return {id, date, area, created: Date.now(), updated: Date.now(),
-          rows: rows || Array.from({length:MIN_ROWS}, blankRow)};
+          rows: rows || Array.from({length:NEW_ROWS}, blankRow)};
 }
 function normTable(t){
   return {id:String(t.id), date:/^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : todayVN(), area:String(t.area||""),
@@ -501,7 +510,7 @@ $("dateIn").addEventListener("change", () => {
   if (!$("dateIn").value){ $("dateIn").value = cur().date; return; }
   cur().date = $("dateIn").value; $("date").textContent = dateText(cur().date); touch(true);
 });
-$("addRow").onclick = () => { cur().rows.push(blankRow()); touch(true); renderTable(); if (fine()) focusCell(cur().rows.length-1, 0); };
+$("addRow").onclick = () => { cur().rows.push(blankRow()); touch(true); renderTable(); if (document.body.classList.contains("cards")) scrollToRow(cur().rows.length-1); if (fine()) focusCell(cur().rows.length-1, 0); };
 $("delRow").onclick = () => { if (cur().rows.length > 1){ cur().rows.pop(); touch(true); renderTable(); } };
 $("btnUndo").onclick = undo; $("btnRedo").onclick = redo;
 addEventListener("keydown", e => {
@@ -738,8 +747,24 @@ $("applyScan").onclick = () => {
     if (k >= 0) t.rows[k] = r; else t.rows.push(r);
   }
   touch(true); renderTable();
+  if (document.body.classList.contains("cards")) scrollToRow(lastFilled());
   scanRes = []; renderScan(); $("scanMsg").textContent = ""; $("scan").close();
 };
+
+/* ---------- Nhảy tới dòng mới nhất đã nhập ---------- */
+function lastFilled(){
+  const rows = cur().rows;
+  for (let i = rows.length - 1; i >= 0; i--) if (rows[i].some(Boolean)) return i;
+  return 0;
+}
+function scrollToRow(i){
+  const tr = $("body").children[i]; if (!tr) return;
+  tr.scrollIntoView({behavior:"smooth", block:"center"});
+  tr.classList.remove("flash"); void tr.offsetWidth; tr.classList.add("flash");
+}
+// Không cho nút lấy focus của ô đang gõ, để bàn phím và bố cục không nhảy giữa lúc chạm
+$("jump").addEventListener("mousedown", e => e.preventDefault());
+$("jump").onclick = () => scrollToRow(lastFilled());
 
 /* ---------- Giao diện điện thoại: dạng thẻ / dạng bảng giấy vừa màn hình ---------- */
 const narrowMQ = matchMedia("(max-width:760px)");
