@@ -605,7 +605,7 @@ For each row return:
 - container: container number from the column "Số Container" (4 letters + 7 digits, e.g. XYLU1339850)
 - size_type: ISO size/type code from the column "Kích cỡ/Vị trí", the part before the slash (e.g. 2200 or 45G1)
 - position: yard position from the same column, the part after the slash, without parentheses (e.g. H03 05-05-1)
-- seal: seal number from the column "Số seal", exactly as printed (e.g. NH-1063)
+- seal: seal number from the column "Số seal" or "Số seal cũ (Old Seals)", exactly as printed (e.g. NH-1063 or IND0022325). If the sheet has both an old-seal and a new-seal column, use the OLD seal.
 Ignore B/L-Book and every other column. Copy characters exactly, never guess; use an empty string for anything unreadable. Return only the JSON array.`;
 function apiError(status, msg){
   if (status === 429) return "Hết hạn mức của khóa API. Đợi khoảng 1 phút rồi thử lại.";
