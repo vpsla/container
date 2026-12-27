@@ -249,14 +249,7 @@ const KIND = ["text","select","text","text","tick","tick","select","text"];
 const LABELS = ["Container","ISO","Seal","Vị trí","Cắt","Bấm","Loại hàng","Ghi chú"];
 const OPTS = {1:["20","40"], 6:["Hàng nhập","Hàng xuất"]};
 const W = [100,330,120,330,330,170,170,250,280];   // STT + 8 cột
-const MIN_ROWS = 13;      // chỉ dùng để đệm dữ liệu mẫu lần đầu
 const NEW_ROWS = 5;       // số dòng của bảng mới
-// Dữ liệu mẫu cho lần chạy đầu tiên: [container, seal, loại hàng]
-const SEED = [
-  ["OOCU7841469","Xong1",""],["SNBU8508321","Xong0","Hàng xuất"],["SNBU8235470","Xong1","Hàng xuất"],
-  ["STXU4520749","Xong2","Hàng xuất"],["SEKU6519070","Xong2",""],["FFAU4733020","Xong3",""],
-  ["NBYU8059199","Xong4",""],["NBYU8312769","Xong5",""],["NBYU8318392","Xong6",""],["NSSU7064876","Xong7",""]
-];
 
 const $ = id => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
@@ -307,9 +300,7 @@ function load(){
       if (Object.keys(tables).length) return {v:1, active: tables[s.active] ? s.active : Object.keys(tables)[0], tables};
     }
   }catch(e){}
-  const rows = SEED.map(([c,s,t]) => { const r = blankRow(); r[0]=c; r[2]=s.toUpperCase(); r[6]=t; return r; });
-  while (rows.length < MIN_ROWS) rows.push(blankRow());
-  const t = newTable(todayVN(), "", rows);
+  const t = newTable(todayVN());
   return {v:1, active:t.id, tables:{[t.id]:t}};
 }
 let state = load();
