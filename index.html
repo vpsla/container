@@ -36,6 +36,10 @@ td.dv{position:relative}
 td.dv::after{content:"▾";position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none;font-size:14px}
 td.tick{cursor:pointer;font-size:22px;user-select:none}
 input.bad{color:var(--warn);text-decoration:underline wavy}
+.sumtitle{text-align:center;font-size:22px;margin:28px 0 10px}
+table.sum{width:70%;margin:0 auto}
+table.sum td{padding:0 8px;font-weight:bold;font-size:19px}
+table.sum td.num{font-size:22px}
 .rowbtns{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
 dialog{width:min(640px,94vw);max-height:86vh;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -77,6 +81,12 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <tr><th>Cắt</th><th>Bấm</th></tr>
     </thead>
     <tbody id="body"></tbody>
+  </table>
+  <h2 class="sumtitle">TỔNG KẾT</h2>
+  <table class="sum">
+    <colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
+    <thead><tr><th>Khu vực</th><th>SL cắt</th><th>SL bấm</th><th>Tổng SL</th></tr></thead>
+    <tbody><tr><td id="sArea"></td><td class="num" id="sCut"></td><td class="num" id="sSeal"></td><td class="num" id="sTotal"></td></tr></tbody>
   </table>
   <div class="rowbtns"><button id="addRow">+ Thêm dòng</button><button id="delRow">− Xóa dòng cuối</button></div>
 </main></div>
@@ -155,7 +165,8 @@ function normTable(t){
   return {id:String(t.id), date:/^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : todayVN(), area:String(t.area||""),
     created:+t.created||Date.now(), updated:+t.updated||Date.now(),
     rows:(Array.isArray(t.rows) && t.rows.length ? t.rows : [blankRow()])
-      .map(r => Array.from({length:COLS}, (_,i) => String((r||[])[i] ?? "")))};
+      .map(r => Array.from({length:COLS}, (_,i) => String((r||[])[i] ?? "")))
+      .map(r => (r[2] = r[2].toUpperCase(), r))};
 }
 let storageOK = true;
 function load(){
@@ -167,7 +178,7 @@ function load(){
       if (Object.keys(tables).length) return {v:1, active: tables[s.active] ? s.active : Object.keys(tables)[0], tables};
     }
   }catch(e){}
-  const rows = SEED.map(([c,s,t]) => { const r = blankRow(); r[0]=c; r[2]=s; r[6]=t; return r; });
+  const rows = SEED.map(([c,s,t]) => { const r = blankRow(); r[0]=c; r[2]=s.toUpperCase(); r[6]=t; return r; });
   while (rows.length < MIN_ROWS) rows.push(blankRow());
   const t = newTable(todayVN(), "", rows);
   return {v:1, active:t.id, tables:{[t.id]:t}};
@@ -202,8 +213,12 @@ function commit(){
   }
   syncBtns();
 }
+function updateSummary(){
+  const t = cur(), cut = t.rows.filter(r => r[4]).length, seal = t.rows.filter(r => r[5]).length;
+  $("sArea").textContent = t.area.trim(); $("sCut").textContent = cut; $("sSeal").textContent = seal; $("sTotal").textContent = cut + seal;
+}
 function touch(now){        // gọi sau mỗi thay đổi dữ liệu
-  cur().updated = Date.now(); persist();
+  cur().updated = Date.now(); persist(); updateSummary();
   if (now) commit(); else { clearTimeout(timer); timer = setTimeout(commit, 700); syncBtns(); }
 }
 function syncBtns(){
@@ -253,6 +268,10 @@ function buildRow(r, i){
           if (f !== v){ const pos = fmtContainer(v.slice(0, el.selectionStart)).length; el.value = f; el.setSelectionRange(pos, pos); v = f; }
           flag(el, false);
         }
+        if (c === 2){
+          const u = v.toUpperCase();
+          if (u !== v){ const pos = el.selectionStart; el.value = u; el.setSelectionRange(pos, pos); v = u; }
+        }
         r[c] = v; touch(false);
       });
       el.addEventListener("keydown", e => {
@@ -294,7 +313,7 @@ function renderTable(keepFocus){
   const t = cur(); H();                       // chốt mốc lịch sử trước khi sửa
   $("dateIn").value = t.date; $("area").value = t.area; $("date").textContent = dateText(t.date);
   $("body").replaceChildren(...t.rows.map(buildRow));
-  syncBtns();
+  updateSummary(); syncBtns();
   if (pos) focusCell(...pos);
 }
 
@@ -388,7 +407,7 @@ addEventListener("storage", e => { if (e.key === KEY){ state = load(); hist.clea
 /* ---------- Xuất ảnh (vẽ bằng canvas) ---------- */
 function drawImage(){
   const t = cur(), M = 40, HEAD = 70, ROW = 65, TOP = 260;
-  const width = W.reduce((a,b) => a+b) + M*2, height = TOP + HEAD*2 + ROW*t.rows.length + M;
+  const width = W.reduce((a,b) => a+b) + M*2, SUM_Y = TOP + HEAD*2 + ROW*t.rows.length + 90, height = SUM_Y + HEAD + ROW + M;
   const cv = h("canvas", {width, height}), g = cv.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0,0,width,height);
   g.textBaseline = "middle"; g.strokeStyle = "#000"; g.lineWidth = 3;
@@ -414,6 +433,13 @@ function drawImage(){
       if (s){ const cx = x+W[k]/2, cy = y+ROW/2; g.lineWidth = 6; g.beginPath(); g.moveTo(cx-16,cy); g.lineTo(cx-5,cy+13); g.lineTo(cx+18,cy-14); g.stroke(); g.lineWidth = 3; }
     } else cell(x,y,W[k],ROW,String(s),false);
   }));
+  // Bảng tổng kết
+  const cut = t.rows.filter(r => r[4]).length, seal = t.rows.filter(r => r[5]).length;
+  const SW = [620,220,220,220], sx0 = (width - SW.reduce((a,b) => a+b)) / 2;
+  text("TỔNG KẾT", width/2, SUM_Y - 40, 38, "bold");
+  const SX = SW.reduce((a,w) => [...a, a.at(-1)+w], [sx0]);
+  ["Khu vực","SL cắt","SL bấm","Tổng SL"].forEach((s,i) => cell(SX[i],SUM_Y,SW[i],HEAD,s,true));
+  [t.area.trim(), cut, seal, cut+seal].forEach((s,i) => { g.strokeRect(SX[i],SUM_Y+HEAD,SW[i],ROW); text(String(s), SX[i]+SW[i]/2, SUM_Y+HEAD+ROW/2, 32, "bold", SW[i]-16); });
   return cv;
 }
 $("btnExport").onclick = () => drawImage().toBlob(async blob => {
