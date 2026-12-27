@@ -35,7 +35,6 @@ td select option{background:var(--paper);color:var(--ink)}
 td.dv{position:relative}
 td.dv::after{content:"▾";position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none;font-size:14px}
 td.tick{cursor:pointer;font-size:22px;user-select:none}
-input.bad{color:var(--warn);text-decoration:underline wavy}
 .sumtitle{text-align:center;font-size:22px;margin:28px 0 10px}
 table.sum{width:70%;margin:0 auto}
 table.sum td{padding:0 8px;font-weight:bold;font-size:19px}
@@ -86,7 +85,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <table class="sum">
     <colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
     <thead><tr><th>Khu vực</th><th>SL cắt</th><th>SL bấm</th><th>Tổng SL</th></tr></thead>
-    <tbody><tr><td id="sArea"></td><td class="num" id="sCut"></td><td class="num" id="sSeal"></td><td class="num" id="sTotal"></td></tr></tbody>
+    <tbody><tr><td id="sArea"></td><td class="num" id="sCut"></td><td class="num" id="sSeal"></td><td class="num" id="sTotal"></td></tr>
+      <tr><th colspan="3">Tổng SL Container</th><td class="num" id="sCont"></td></tr></tbody>
   </table>
   <div class="rowbtns"><button id="addRow">+ Thêm dòng</button><button id="delRow">− Xóa dòng cuối</button></div>
 </main></div>
@@ -134,7 +134,7 @@ function todayVN(){
 const dmy = iso => iso.split("-").reverse().join("/");
 const dateText = iso => { const [y,m,d] = iso.split("-"); return `Thành phố Hồ Chí Minh, ngày ${d} tháng ${m} năm ${y}`; };
 
-/* ---------- Container: 4 chữ hoa + 7 số, kiểm tra ISO 6346 ---------- */
+/* ---------- Container: 4 chữ hoa + 7 số ---------- */
 function fmtContainer(v){
   let L = "", D = "";
   for (const ch of v.toUpperCase()){
@@ -142,15 +142,6 @@ function fmtContainer(v){
     else if (/\d/.test(ch) && D.length < 7) D += ch;
   }
   return L + D;
-}
-function validContainer(s){
-  if (!s) return true;
-  if (!/^[A-Z]{3}[UJZ]\d{7}$/.test(s)) return false;
-  const map = {}; let v = 10;
-  for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){ if (v % 11 === 0) v++; map[c] = v++; }
-  let sum = 0;
-  for (let i = 0; i < 10; i++) sum += (i < 4 ? map[s[i]] : +s[i]) * 2 ** i;
-  return sum % 11 % 10 === +s[10];
 }
 
 /* ---------- Dữ liệu & lưu trữ ---------- */
@@ -216,6 +207,7 @@ function commit(){
 function updateSummary(){
   const t = cur(), cut = t.rows.filter(r => r[4]).length, seal = t.rows.filter(r => r[5]).length;
   $("sArea").textContent = t.area.trim(); $("sCut").textContent = cut; $("sSeal").textContent = seal; $("sTotal").textContent = cut + seal;
+  $("sCont").textContent = t.rows.filter(r => r[0].trim()).length;
 }
 function touch(now){        // gọi sau mỗi thay đổi dữ liệu
   cur().updated = Date.now(); persist(); updateSummary();
@@ -242,12 +234,6 @@ function focusCell(r, c){
   const el = document.querySelector(`[data-r="${r}"][data-c="${c}"]`);
   if (el){ el.focus(); el.select?.(); }
 }
-function flag(inp, final){
-  const v = inp.value;
-  const bad = !!v && (final ? !validContainer(v) : v.length === 11 && !validContainer(v));
-  inp.classList.toggle("bad", bad);
-  inp.title = bad ? "Số container sai ký tự hoặc sai số kiểm tra" : "";
-}
 function buildRow(r, i){
   const tr = h("tr");
   tr.append(h("td", {className:"stt", textContent:i+1}));
@@ -259,14 +245,12 @@ function buildRow(r, i){
       el.setAttribute("aria-label", `Dòng ${i+1} cột ${c+1}`);
       if (c === 0){
         el.autocapitalize = "characters"; el.maxLength = 30; el.setAttribute("autocorrect","off"); el.lang = "en";
-        el.addEventListener("blur", () => flag(el, true));
       }
       el.addEventListener("input", e => {
         let v = el.value;
         if (c === 0 && !e.isComposing){
           const f = fmtContainer(v);
           if (f !== v){ const pos = fmtContainer(v.slice(0, el.selectionStart)).length; el.value = f; el.setSelectionRange(pos, pos); v = f; }
-          flag(el, false);
         }
         if (c === 2){
           const u = v.toUpperCase();
@@ -279,7 +263,6 @@ function buildRow(r, i){
         if (e.key === "Enter" || e.key === "ArrowDown"){ e.preventDefault(); focusCell(i+1, c); }
         else if (e.key === "ArrowUp"){ e.preventDefault(); focusCell(i-1, c); }
       });
-      if (c === 0) flag(el, true);
     } else if (kind === "select"){
       el = h("select");
       el.setAttribute("aria-label", c === 1 ? `ISO dòng ${i+1}` : `Loại hàng dòng ${i+1}`);
@@ -407,7 +390,7 @@ addEventListener("storage", e => { if (e.key === KEY){ state = load(); hist.clea
 /* ---------- Xuất ảnh (vẽ bằng canvas) ---------- */
 function drawImage(){
   const t = cur(), M = 40, HEAD = 70, ROW = 65, TOP = 260;
-  const width = W.reduce((a,b) => a+b) + M*2, SUM_Y = TOP + HEAD*2 + ROW*t.rows.length + 90, height = SUM_Y + HEAD + ROW + M;
+  const width = W.reduce((a,b) => a+b) + M*2, SUM_Y = TOP + HEAD*2 + ROW*t.rows.length + 90, height = SUM_Y + HEAD + ROW*2 + M;
   const cv = h("canvas", {width, height}), g = cv.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0,0,width,height);
   g.textBaseline = "middle"; g.strokeStyle = "#000"; g.lineWidth = 3;
@@ -440,6 +423,9 @@ function drawImage(){
   const SX = SW.reduce((a,w) => [...a, a.at(-1)+w], [sx0]);
   ["Khu vực","SL cắt","SL bấm","Tổng SL"].forEach((s,i) => cell(SX[i],SUM_Y,SW[i],HEAD,s,true));
   [t.area.trim(), cut, seal, cut+seal].forEach((s,i) => { g.strokeRect(SX[i],SUM_Y+HEAD,SW[i],ROW); text(String(s), SX[i]+SW[i]/2, SUM_Y+HEAD+ROW/2, 32, "bold", SW[i]-16); });
+  const nCont = t.rows.filter(r => r[0].trim()).length;
+  cell(SX[0],SUM_Y+HEAD+ROW,SW[0]+SW[1]+SW[2],ROW,"Tổng SL Container",true);
+  g.strokeRect(SX[3],SUM_Y+HEAD+ROW,SW[3],ROW); text(String(nCont), SX[3]+SW[3]/2, SUM_Y+HEAD+ROW*1.5, 32, "bold");
   return cv;
 }
 $("btnExport").onclick = () => drawImage().toBlob(async blob => {
