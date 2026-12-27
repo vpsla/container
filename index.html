@@ -39,6 +39,31 @@ td.tick{cursor:pointer;font-size:22px;user-select:none}
 table.sum{width:70%;margin:0 auto}
 table.sum td{padding:0 8px;font-weight:bold;font-size:19px}
 table.sum td.num{font-size:22px}
+#scan{width:min(920px,96vw)}
+.sbody{padding:12px 16px;overflow-y:auto;max-height:64vh}
+.sbody details{margin-bottom:10px;font-size:14px}
+.sbody summary{cursor:pointer;font-weight:600}
+.sbody label{display:block;margin:8px 0 2px}
+.sbody input[type=password],.sbody input[type=text]{width:100%;padding:8px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.sbody .note{font-size:13px;opacity:.75;margin:6px 0 0}
+.sbody a{color:var(--accent)}
+#thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.th{position:relative;width:96px;height:96px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--head)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;bottom:3px;padding:2px 7px;font-size:13px;background:var(--paper)}
+.th .rot{left:3px}.th .rm{right:3px;border-color:var(--warn);color:var(--warn)}
+.scrollx{overflow-x:auto;margin-top:10px}
+table.scant{table-layout:auto;font:14px system-ui,sans-serif;min-width:720px}
+.scant th,.scant td{border:1px solid var(--line);height:auto;padding:2px 4px}
+.scant td input,.scant td select{height:34px;font-size:14px}
+.scant td.stt,.scant td.chk{width:1%;white-space:nowrap}
+.scant td input[type=checkbox]{width:22px;height:22px;margin:0 6px}
+.scant td:nth-child(4){min-width:84px}
+.scant td:nth-child(3){min-width:150px}
+.st{font-size:13px;text-align:left;padding:0 6px}
+.st.ok{color:var(--ok)}.st.warn{color:#9a6700}.st.bad{color:var(--warn)}
+@media (prefers-color-scheme:dark){.st.warn{color:#f0c36a}}
+#scanMsg{font-size:14px}
 .rowbtns{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
 dialog{width:min(640px,94vw);max-height:86vh;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -61,6 +86,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <nav>
   <button id="btnMgr" class="main">☰ Quản lý bảng</button>
   <button id="btnNew">+ Bảng mới</button>
+  <button id="btnScan">📷 Nhận diện ảnh</button>
   <button id="btnUndo" title="Ctrl+Z">↶ Lùi lại</button>
   <button id="btnRedo" title="Ctrl+Y">Tiến lên ↷</button>
   <button id="btnExport" class="main">Xuất ảnh</button>
@@ -103,6 +129,33 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <button id="bkImport">Khôi phục từ file</button>
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
     <span id="mgrMsg" role="status"></span>
+  </div>
+</dialog>
+
+<dialog id="scan">
+  <div class="dhead"><h2>Nhận diện từ ảnh giấy</h2><button id="scanClose">Đóng</button></div>
+  <div class="sbody">
+    <details id="keyBox">
+      <summary>Khóa API Gemini</summary>
+      <label for="apiKey">Khóa API</label>
+      <input type="password" id="apiKey" autocomplete="off" placeholder="Dán khóa vào đây">
+      <label for="model">Model (để mặc định nếu không rõ)</label>
+      <input type="text" id="model" autocomplete="off" placeholder="gemini-flash-latest">
+      <p class="note">Lấy khóa tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Khóa chỉ lưu trong trình duyệt này, đừng nhập trên máy dùng chung. Ảnh được gửi tới Google để đọc, hãy xem điều khoản của gói bạn dùng trước khi gửi giấy tờ nội bộ.</p>
+    </details>
+    <div class="dbar" style="padding:0">
+      <button id="pickCam" class="main">📷 Chụp ảnh</button>
+      <button id="pickFile">Chọn ảnh từ máy</button>
+      <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fPick" accept="image/*" multiple hidden>
+    </div>
+    <div id="thumbs"></div>
+    <div><button id="runScan" class="main" disabled>Nhận diện</button> <span id="scanMsg" role="status" aria-live="polite"></span></div>
+    <div class="scrollx" id="results"></div>
+  </div>
+  <div class="dfoot">
+    <button id="applyScan" class="main" disabled>Thêm vào bảng</button>
+    <span id="applyInfo"></span>
   </div>
 </dialog>
 
@@ -380,7 +433,7 @@ $("addRow").onclick = () => { cur().rows.push(blankRow()); touch(true); renderTa
 $("delRow").onclick = () => { if (cur().rows.length > 1){ cur().rows.pop(); touch(true); renderTable(); } };
 $("btnUndo").onclick = undo; $("btnRedo").onclick = redo;
 addEventListener("keydown", e => {
-  if ($("mgr").open || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+  if ($("mgr").open || $("scan").open || !(e.ctrlKey || e.metaKey) || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === "z" && !e.shiftKey){ e.preventDefault(); undo(); }
   else if (k === "y" || (k === "z" && e.shiftKey)){ e.preventDefault(); redo(); }
@@ -436,6 +489,183 @@ $("btnExport").onclick = () => drawImage().toBlob(async blob => {
   }
   download(blob, name);
 });
+
+/* ---------- Nhận diện ảnh (Gemini) ---------- */
+const LS = {
+  get(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+let scanImgs = [], scanRes = [];
+
+function iso6346Ok(s){
+  if (!/^[A-Z]{3}[UJZ]\d{7}$/.test(s)) return false;
+  const map = {}; let v = 10;
+  for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){ if (v % 11 === 0) v++; map[c] = v++; }
+  let sum = 0;
+  for (let i = 0; i < 10; i++) sum += (i < 4 ? map[s[i]] : +s[i]) * 2 ** i;
+  return sum % 11 % 10 === +s[10];
+}
+// Sửa số container đọc nhầm: ép đúng dạng 4 chữ + 7 số, rồi chỉ nhận cách sửa làm số kiểm tra khớp
+function cleanContainer(raw){
+  const orig = (raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (orig.length !== 11) return {value: fmtContainer(orig), state: "bad", orig};
+  const toL = {0:"O",1:"I",5:"S",8:"B",2:"Z",6:"G"}, toD = {O:0,Q:0,D:0,I:1,L:1,S:5,B:8,Z:2,G:6};
+  let s = [...orig].map((ch,i) => i < 4 ? (toL[ch] ?? ch) : (toD[ch] ?? ch)).join("");
+  if (iso6346Ok(s)) return {value: s, state: s === orig ? "ok" : "fixed", orig};
+  const grpL = ["OQD","IJL","SB","UV","MN","EF","GC"], grpD = ["08","17","35","38","56","69","26"];
+  const found = new Set();
+  for (let i = 0; i < 11; i++) for (const g of (i < 4 ? grpL : grpD)) if (g.includes(s[i]))
+    for (const alt of g) if (alt !== s[i]){ const c = s.slice(0,i) + alt + s.slice(i+1); if (iso6346Ok(c)) found.add(c); }
+  if (found.size === 1) return {value: [...found][0], state: "fixed", orig};
+  return {value: s, state: "bad", orig};
+}
+const isoFromSize = t => { const c = (t || "").trim()[0]; return c === "2" ? "20" : c === "4" ? "40" : ""; };
+
+function buildScanRows(items, imgNo){
+  const have = new Set(cur().rows.map(r => r[0]).filter(Boolean));
+  const seen = new Set(scanRes.map(x => x.container));
+  return items.map(it => {
+    const cc = cleanContainer(it.container);
+    const x = {img: imgNo, container: cc.value, state: cc.state, orig: cc.orig,
+      iso: isoFromSize(it.size_type), seal: String(it.seal || "").trim().toUpperCase(),
+      pos: String(it.position || "").replace(/^[\s(]+|[\s)]+$/g, "").trim(), dup: ""};
+    if (x.container && have.has(x.container)) x.dup = "Đã có trong bảng";
+    else if (x.container && seen.has(x.container)) x.dup = "Trùng trong ảnh";
+    seen.add(x.container);
+    x.use = !x.dup && !!x.container;
+    return x;
+  });
+}
+function statusOf(x){
+  const parts = []; let cls = "ok";
+  if (x.state === "ok") parts.push("✓ Hợp lệ");
+  else if (x.state === "fixed"){ parts.push("⚠ Đã sửa từ " + x.orig); cls = "warn"; }
+  else if (x.container){ parts.push("✗ Sai số kiểm tra, xem lại"); cls = "bad"; }
+  else { parts.push("Không đọc được"); cls = "bad"; }
+  if (x.dup){ parts.push(x.dup); if (cls === "ok") cls = "warn"; }
+  return [parts.join(" · "), cls];
+}
+function renderScan(){
+  const box = $("results"); box.replaceChildren();
+  $("applyScan").disabled = !scanRes.length;
+  if (!scanRes.length) return;
+  const upd = () => { const n = scanRes.filter(x => x.use && x.container).length; $("applyInfo").textContent = `Sẽ thêm ${n} dòng`; };
+  const tb = h("tbody");
+  scanRes.forEach(x => {
+    const stCell = h("td", {className:"st"});
+    const setSt = () => { const [t,c] = statusOf(x); stCell.textContent = t; stCell.className = "st " + c; };
+    const chk = h("input", {type:"checkbox", checked:x.use, onchange:() => { x.use = chk.checked; upd(); }});
+    chk.setAttribute("aria-label", "Thêm dòng này");
+    const mk = (key, extra = {}) => {
+      const el = h("input", {value:x[key], autocomplete:"off", spellcheck:false, ...extra});
+      el.addEventListener("input", () => {
+        let v = el.value;
+        if (key === "container"){
+          const f = fmtContainer(v);
+          if (f !== v){ const pos = fmtContainer(v.slice(0, el.selectionStart)).length; el.value = f; el.setSelectionRange(pos, pos); v = f; }
+          x.state = !v ? "bad" : iso6346Ok(v) ? "ok" : "bad"; x.orig = v; setSt(); upd();
+        } else if (key === "seal"){
+          const u = v.toUpperCase(); if (u !== v){ const pos = el.selectionStart; el.value = u; el.setSelectionRange(pos, pos); v = u; }
+        }
+        x[key] = v;
+      });
+      return h("td", {}, el);
+    };
+    const sel = h("select"); sel.add(new Option("","")); ["20","40"].forEach(o => sel.add(new Option(o,o))); sel.value = x.iso;
+    sel.onchange = () => x.iso = sel.value;
+    setSt();
+    tb.append(h("tr", {}, h("td", {className:"chk"}, chk), h("td", {className:"stt", textContent:"Ảnh " + x.img}),
+      mk("container"), h("td", {className:"dv"}, sel), mk("seal"), mk("pos"), stCell));
+  });
+  const head = h("thead", {}, h("tr", {}, ...["Thêm","Ảnh","Container","ISO","Seal","Vị trí","Kiểm tra"].map(t => h("th", {textContent:t}))));
+  box.append(h("table", {className:"scant"}, head, tb)); upd();
+}
+function renderThumbs(){
+  $("thumbs").replaceChildren(...scanImgs.map((im, i) => {
+    const img = h("img", {src:im.url, alt:"Ảnh " + (i+1)}); img.style.transform = `rotate(${im.rot}deg)`;
+    return h("div", {className:"th"}, img,
+      h("button", {className:"rot", textContent:"↻", title:"Xoay 90°", onclick:() => { im.rot = (im.rot + 90) % 360; renderThumbs(); }}),
+      h("button", {className:"rm", textContent:"✕", title:"Bỏ ảnh", onclick:() => { URL.revokeObjectURL(im.url); scanImgs.splice(i,1); renderThumbs(); }}));
+  }));
+  $("runScan").disabled = !scanImgs.length;
+}
+function addFiles(list){
+  for (const f of list) if (f.type.startsWith("image/")) scanImgs.push({file:f, rot:0, url:URL.createObjectURL(f)});
+  renderThumbs();
+}
+async function toJpegB64(im){        // thu nhỏ còn tối đa 1600px, xoay theo ý người dùng
+  const bmp = await createImageBitmap(im.file, {imageOrientation:"from-image"});
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width*k), hh = Math.round(bmp.height*k);
+  const swap = im.rot % 180 !== 0, cv = h("canvas", {width: swap ? hh : w, height: swap ? w : hh}), g = cv.getContext("2d");
+  g.translate(cv.width/2, cv.height/2); g.rotate(im.rot * Math.PI / 180); g.drawImage(bmp, -w/2, -hh/2, w, hh);
+  return cv.toDataURL("image/jpeg", 0.88).split(",")[1];
+}
+const PROMPT = `This is a photo of a printed or handwritten Vietnamese container list (table). Extract EVERY data row.
+For each row return:
+- container: container number from the column "Số Container" (4 letters + 7 digits, e.g. XYLU1339850)
+- size_type: ISO size/type code from the column "Kích cỡ/Vị trí", the part before the slash (e.g. 2200 or 45G1)
+- position: yard position from the same column, the part after the slash, without parentheses (e.g. H03 05-05-1)
+- seal: seal number from the column "Số seal", exactly as printed (e.g. NH-1063)
+Ignore B/L-Book and every other column. Copy characters exactly, never guess; use an empty string for anything unreadable. Return only the JSON array.`;
+function apiError(status, msg){
+  if (status === 429) return "Hết hạn mức của khóa API. Đợi khoảng 1 phút rồi thử lại.";
+  if (status === 400 || status === 401 || status === 403) return /key|permission|api/i.test(msg || "") ? "Khóa API không hợp lệ hoặc chưa được cấp quyền." : "Yêu cầu bị từ chối: " + (msg || status);
+  return `Lỗi ${status}: ${msg || "không rõ"}`;
+}
+async function askGemini(b64){
+  const model = $("model").value.trim() || "gemini-flash-latest";
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method:"POST", headers:{"Content-Type":"application/json", "x-goog-api-key": $("apiKey").value.trim()},
+    body: JSON.stringify({
+      contents:[{parts:[{text:PROMPT}, {inline_data:{mime_type:"image/jpeg", data:b64}}]}],
+      generationConfig:{temperature:0, responseMimeType:"application/json",
+        responseSchema:{type:"ARRAY", items:{type:"OBJECT",
+          properties:{container:{type:"STRING"}, size_type:{type:"STRING"}, position:{type:"STRING"}, seal:{type:"STRING"}},
+          required:["container","size_type","position","seal"]}}}
+    })
+  });
+  if (!res.ok){ let m = ""; try{ m = (await res.json()).error?.message; }catch(e){} throw new Error(apiError(res.status, m)); }
+  const data = await res.json();
+  const txt = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+  try{ const arr = JSON.parse(txt.replace(/```json|```/g, "").trim()); return Array.isArray(arr) ? arr : []; }
+  catch(e){ throw new Error("Không đọc được kết quả trả về, hãy thử lại."); }
+}
+$("btnScan").onclick = () => { $("keyBox").open = !$("apiKey").value; $("scan").showModal(); };
+$("scanClose").onclick = () => $("scan").close();
+$("scan").addEventListener("click", e => { if (e.target === $("scan")) $("scan").close(); });
+$("pickCam").onclick = () => $("fCam").click();
+$("pickFile").onclick = () => $("fPick").click();
+for (const id of ["fCam","fPick"]) $(id).onchange = () => { addFiles($(id).files); $(id).value = ""; };
+$("apiKey").value = LS.get("seal-gemini-key"); $("model").value = LS.get("seal-gemini-model");
+$("apiKey").onchange = () => LS.set("seal-gemini-key", $("apiKey").value.trim());
+$("model").onchange = () => LS.set("seal-gemini-model", $("model").value.trim());
+$("runScan").onclick = async () => {
+  if (!$("apiKey").value.trim()){ $("keyBox").open = true; $("scanMsg").textContent = "Hãy nhập khóa API trước."; return; }
+  LS.set("seal-gemini-key", $("apiKey").value.trim());
+  $("runScan").disabled = true; scanRes = []; renderScan();
+  try{
+    for (let i = 0; i < scanImgs.length; i++){
+      $("scanMsg").textContent = `Đang đọc ảnh ${i+1}/${scanImgs.length}…`;
+      const items = await askGemini(await toJpegB64(scanImgs[i]));
+      scanRes.push(...buildScanRows(items, i+1)); renderScan();
+    }
+    $("scanMsg").textContent = scanRes.length ? "Xong. Hãy đối chiếu với ảnh rồi bấm Thêm vào bảng." : "Không tìm thấy dòng nào. Thử xoay ảnh hoặc chụp rõ hơn.";
+  }catch(e){ $("scanMsg").textContent = e.message; }
+  $("runScan").disabled = !scanImgs.length;
+};
+$("applyScan").onclick = () => {
+  const picks = scanRes.filter(x => x.use && x.container.trim());
+  if (!picks.length){ $("applyInfo").textContent = "Chưa có dòng nào được chọn."; return; }
+  commit();
+  const t = cur();
+  for (const x of picks){
+    const r = blankRow(); r[0] = x.container; r[1] = x.iso; r[2] = x.seal.toUpperCase(); r[3] = x.pos;
+    const k = t.rows.findIndex(row => row.every(v => !v));     // điền vào dòng trống trước
+    if (k >= 0) t.rows[k] = r; else t.rows.push(r);
+  }
+  touch(true); renderTable();
+  scanRes = []; renderScan(); $("scanMsg").textContent = ""; $("scan").close();
+};
 
 navigator.storage?.persist?.();      // xin trình duyệt không tự dọn dữ liệu
 renderTable(); persist();
