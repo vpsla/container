@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dfe5ea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seal">
 <script>try{const t=localStorage.getItem("seal-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>Danh sách container cắt/bấm seal</title>
 <style>
@@ -193,7 +199,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     <colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
     <thead><tr><th>Khu vực</th><th>SL cắt</th><th>SL bấm</th><th>Tổng SL</th></tr></thead>
     <tbody><tr><td id="sArea"></td><td class="num" id="sCut"></td><td class="num" id="sSeal"></td><td class="num" id="sTotal"></td></tr>
-      <tr><th colspan="3">Tổng SL Container</th><td class="num" id="sCont"></td></tr></tbody>
+      <tr><th colspan="3">Tổng SL Container</th><td class="num" id="sCont"></td></tr>
+      <tr><th colspan="3">SL hàng nhập</th><td class="num" id="sIn"></td></tr>
+      <tr><th colspan="3">SL hàng xuất</th><td class="num" id="sOut"></td></tr></tbody>
   </table>
   <div class="rowbtns"><button id="addRow">+ Thêm dòng</button><button id="delRow">− Xóa dòng cuối</button></div>
 </main></div>
@@ -337,6 +345,8 @@ function updateSummary(){
   const t = cur(), cut = t.rows.filter(r => r[4]).length, seal = t.rows.filter(r => r[5]).length;
   $("sArea").textContent = t.area.trim(); $("sCut").textContent = cut; $("sSeal").textContent = seal; $("sTotal").textContent = cut + seal;
   $("sCont").textContent = t.rows.filter(r => r[0].trim()).length;
+  $("sIn").textContent = t.rows.filter(r => r[6] === "Hàng nhập").length;
+  $("sOut").textContent = t.rows.filter(r => r[6] === "Hàng xuất").length;
 }
 function touch(now){        // gọi sau mỗi thay đổi dữ liệu
   cur().updated = Date.now(); persist(); updateSummary();
@@ -520,7 +530,7 @@ addEventListener("storage", e => { if (e.key === KEY){ state = load(); hist.clea
 /* ---------- Xuất ảnh (vẽ bằng canvas) ---------- */
 function drawImage(){
   const t = cur(), M = 40, HEAD = 70, ROW = 65, TOP = 260;
-  const width = W.reduce((a,b) => a+b) + M*2, SUM_Y = TOP + HEAD*2 + ROW*t.rows.length + 90, height = SUM_Y + HEAD + ROW*2 + M;
+  const width = W.reduce((a,b) => a+b) + M*2, SUM_Y = TOP + HEAD*2 + ROW*t.rows.length + 90, height = SUM_Y + HEAD + ROW*4 + M;
   const cv = h("canvas", {width, height}), g = cv.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0,0,width,height);
   g.textBaseline = "middle"; g.strokeStyle = "#000"; g.lineWidth = 3;
@@ -553,9 +563,12 @@ function drawImage(){
   const SX = SW.reduce((a,w) => [...a, a.at(-1)+w], [sx0]);
   ["Khu vực","SL cắt","SL bấm","Tổng SL"].forEach((s,i) => cell(SX[i],SUM_Y,SW[i],HEAD,s,true));
   [t.area.trim(), cut, seal, cut+seal].forEach((s,i) => { g.strokeRect(SX[i],SUM_Y+HEAD,SW[i],ROW); text(String(s), SX[i]+SW[i]/2, SUM_Y+HEAD+ROW/2, 32, "bold", SW[i]-16); });
-  const nCont = t.rows.filter(r => r[0].trim()).length;
-  cell(SX[0],SUM_Y+HEAD+ROW,SW[0]+SW[1]+SW[2],ROW,"Tổng SL Container",true);
-  g.strokeRect(SX[3],SUM_Y+HEAD+ROW,SW[3],ROW); text(String(nCont), SX[3]+SW[3]/2, SUM_Y+HEAD+ROW*1.5, 32, "bold");
+  const cnt = v => t.rows.filter(r => r[6] === v).length;
+  [["Tổng SL Container", t.rows.filter(r => r[0].trim()).length], ["SL hàng nhập", cnt("Hàng nhập")], ["SL hàng xuất", cnt("Hàng xuất")]].forEach(([lb, v], k) => {
+    const y = SUM_Y + HEAD + ROW*(k+1);
+    cell(SX[0], y, SW[0]+SW[1]+SW[2], ROW, lb, true);
+    g.strokeRect(SX[3], y, SW[3], ROW); text(String(v), SX[3]+SW[3]/2, y+ROW/2, 32, "bold");
+  });
   return cv;
 }
 $("btnExport").onclick = () => drawImage().toBlob(async blob => {
