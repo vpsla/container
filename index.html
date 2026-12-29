@@ -194,7 +194,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="info">
     <div class="fld"><span>Tại khu vực:</span><input class="dots" id="area" autocomplete="off" aria-label="Khu vực"></div>
     <div class="fld"><span>Tên nhân viên:</span><input class="dots" id="staffName" autocomplete="off" aria-label="Tên nhân viên"></div>
-    <div class="fld"><span>Mã nhân viên:</span><input class="dots" id="staffId" autocomplete="off" aria-label="Mã công nhân"></div>
+    <div class="fld"><span>Mã nhân viên:</span><input class="dots" id="staffId" autocomplete="off" aria-label="Mã nhân viên"></div>
   </div>
   <table id="sheet">
     <colgroup id="cols"></colgroup>
@@ -568,7 +568,7 @@ function drawImage(){
   text("DANH SÁCH CONTAINER CẮT/BẤM SEAL", width/2, 140, 46, "bold");
   // Hàng thông tin: 3 cột, nhãn đậm + đường chấm để điền
   const WT = W.reduce((a,b) => a+b), colW = WT/3;
-  [["Tại khu vực:", t.area], ["Tên nhân viên:", t.staffName], ["Mã công nhân:", t.staffId]].forEach(([lb, v], i) => {
+  [["Tại khu vực:", t.area], ["Tên nhân viên:", t.staffName], ["Mã nhân viên:", t.staffId]].forEach(([lb, v], i) => {
     const x = M + colW*i, y = 230;
     g.font = 'bold 32px "Times New Roman", Tinos, serif';
     const lw = g.measureText(lb).width, vx = x + lw + 14, vw = colW - 50 - lw - 14;
