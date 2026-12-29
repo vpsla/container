@@ -32,8 +32,6 @@ button.danger{border-color:var(--warn);color:var(--warn)}
 main{background:var(--paper);min-width:980px;max-width:1200px;margin:auto;padding:28px}
 .date{text-align:right;font-style:italic;margin:0 40px 24px 0;font-size:17px}
 h1{text-align:center;font-size:28px;margin:0 0 12px}
-.area{text-align:center;font-weight:bold;font-size:19px;margin-bottom:20px}
-#area{width:340px;max-width:90%;border:0;border-bottom:2px dotted var(--ink);background:transparent;color:inherit;font:inherit;font-weight:bold;text-align:center}
 table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:17px}
 th,td{border:1.5px solid var(--ink);height:40px;padding:0;overflow:hidden}
 th{background:var(--head)}
@@ -44,10 +42,6 @@ td select option{background:var(--paper);color:var(--ink)}
 td.dv{position:relative}
 td.dv::after{content:"▾";position:absolute;right:6px;top:50%;transform:translateY(-50%);opacity:.45;pointer-events:none;font-size:14px}
 td.tick{cursor:pointer;font-size:22px;user-select:none}
-.sumtitle{text-align:center;font-size:22px;margin:28px 0 10px}
-table.sum{width:70%;margin:0 auto}
-table.sum td{padding:0 8px;font-weight:bold;font-size:19px}
-table.sum td.num{font-size:22px}
 #scan{width:min(920px,96vw)}
 .sbody{padding:12px 16px;overflow-y:auto;max-height:64vh}
 .sbody details{margin-bottom:10px;font-size:14px}
@@ -96,8 +90,6 @@ nav .ic{margin-right:4px}
   #btnTheme{padding:9px 12px}
   input,select{font-size:16px}
   .rowbtns button{padding:12px 14px}
-  table.sum{width:100%}
-  table.sum th{font-size:14px} table.sum td{padding:0 4px;font-size:17px}
   dialog{max-height:92vh;max-height:92dvh}
   .sbody{max-height:62vh;max-height:62dvh}
   #list{max-height:50vh;max-height:50dvh}
@@ -119,8 +111,6 @@ nav .ic{margin-right:4px}
   body.cards main{min-width:0;padding:14px 10px}
   body.cards h1{font-size:19px}
   body.cards .date{margin:0 0 12px;text-align:center;font-size:14px}
-  body.cards .area{font-size:16px}
-  body.cards #area{width:100%}
   body.cards #sheet,body.cards #sheet tbody{display:block}
   body.cards #sheet thead,body.cards #sheet colgroup{display:none}
   body.cards #sheet tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;border:1.5px solid var(--ink);border-radius:10px;padding:10px;margin-bottom:12px}
@@ -147,6 +137,22 @@ body.cards main{max-width:600px}
 body.cards #jump{display:inline-flex}
 @keyframes flash{from{box-shadow:0 0 0 5px var(--accent)}to{box-shadow:0 0 0 0 transparent}}
 .flash{animation:flash 1.4s ease-out}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 30px;margin:0 0 22px}
+.fld{display:flex;align-items:baseline;gap:8px;font-weight:bold;font-size:18px;white-space:nowrap}
+.dots{flex:1;min-width:0;border:0;border-bottom:2px dotted var(--ink);background:transparent;color:inherit;font:inherit;font-weight:bold;text-align:left;padding:0 2px}
+.sumtitle{text-align:center;font-size:22px;margin:28px 0 12px}
+.sumtotal{display:flex;justify-content:space-between;align-items:center;border:1.5px solid var(--ink);background:var(--head);padding:10px 18px;font-weight:bold;font-size:20px;margin-bottom:14px}
+.sumtotal b{font-size:28px}
+.sumgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+table.sumbox{width:100%;table-layout:fixed;font-size:17px}
+table.sumbox th{height:38px;font-size:16px}
+table.sumbox td{height:40px;padding:0 12px;text-align:left}
+table.sumbox td.num{width:32%;text-align:center;font-weight:bold;font-size:21px;padding:0}
+body.cards .info{grid-template-columns:1fr;gap:8px;margin-bottom:14px}
+body.cards .fld{display:grid;grid-template-columns:138px 1fr;font-size:16px}
+body.cards .sumgrid{grid-template-columns:1fr 1fr}
+body.cards .sumgrid .sumbox:first-child{grid-column:1/-1}
+body.cards table.sumbox td{padding:0 10px}
 .rowbtns{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
 dialog{width:min(640px,94vw);max-height:86vh;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font-family:system-ui,sans-serif}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -185,24 +191,36 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <div class="wrap"><main>
   <p class="date" id="date"></p>
   <h1>DANH SÁCH CONTAINER CẮT/BẤM SEAL</h1>
-  <div class="area">Tại khu vực: <input id="area" autocomplete="off" aria-label="Khu vực"></div>
+  <div class="info">
+    <div class="fld"><span>Tại khu vực:</span><input class="dots" id="area" autocomplete="off" aria-label="Khu vực"></div>
+    <div class="fld"><span>Tên nhân viên:</span><input class="dots" id="staffName" autocomplete="off" aria-label="Tên nhân viên"></div>
+    <div class="fld"><span>Mã công nhân:</span><input class="dots" id="staffId" autocomplete="off" aria-label="Mã công nhân"></div>
+  </div>
   <table id="sheet">
     <colgroup id="cols"></colgroup>
     <thead>
-      <tr><th rowspan="2">STT</th><th rowspan="2">CONTAINER</th><th rowspan="2">ISO</th><th rowspan="2">SEAL</th><th rowspan="2">VỊ TRÍ</th><th colspan="2">TÁC NGHIỆP</th><th rowspan="2">LOẠI HÀNG</th><th rowspan="2">GHI CHÚ</th></tr>
+      <tr><th rowspan="2">STT</th><th rowspan="2">CONTAINER</th><th rowspan="2">ISO</th><th rowspan="2">SEAL</th><th rowspan="2">VỊ TRÍ</th><th colspan="2">TÁC NGHIỆP</th><th rowspan="2">LOẠI HÀNG</th><th rowspan="2">KHU VỰC</th></tr>
       <tr><th>Cắt</th><th>Bấm</th></tr>
     </thead>
     <tbody id="body"></tbody>
   </table>
   <h2 class="sumtitle">TỔNG KẾT</h2>
-  <table class="sum">
-    <colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
-    <thead><tr><th>Khu vực</th><th>SL cắt</th><th>SL bấm</th><th>Tổng SL</th></tr></thead>
-    <tbody><tr><td id="sArea"></td><td class="num" id="sCut"></td><td class="num" id="sSeal"></td><td class="num" id="sTotal"></td></tr>
-      <tr><th colspan="3">Tổng SL Container</th><td class="num" id="sCont"></td></tr>
-      <tr><th colspan="3">SL hàng nhập</th><td class="num" id="sIn"></td></tr>
-      <tr><th colspan="3">SL hàng xuất</th><td class="num" id="sOut"></td></tr></tbody>
-  </table>
+  <div class="sumtotal"><span>Tổng SL Container</span><b id="sCont"></b></div>
+  <div class="sumgrid">
+    <table class="sumbox"><colgroup><col><col style="width:34%"></colgroup><thead><tr><th colspan="2">Tác nghiệp</th></tr></thead><tbody>
+      <tr><td>SL cắt</td><td class="num" id="sCut"></td></tr>
+      <tr><td>SL bấm</td><td class="num" id="sSeal"></td></tr>
+      <tr><td>Tổng (cắt + bấm)</td><td class="num" id="sTotal"></td></tr>
+    </tbody></table>
+    <table class="sumbox"><colgroup><col><col style="width:34%"></colgroup><thead><tr><th colspan="2">Loại hàng</th></tr></thead><tbody>
+      <tr><td>Hàng nhập</td><td class="num" id="sIn"></td></tr>
+      <tr><td>Hàng xuất</td><td class="num" id="sOut"></td></tr>
+    </tbody></table>
+    <table class="sumbox"><colgroup><col><col style="width:34%"></colgroup><thead><tr><th colspan="2">Khu vực</th></tr></thead><tbody>
+      <tr><td>Phú Hữu</td><td class="num" id="sPH"></td></tr>
+      <tr><td>Ter C</td><td class="num" id="sTC"></td></tr>
+    </tbody></table>
+  </div>
   <div class="rowbtns"><button id="addRow">+ Thêm dòng</button><button id="delRow">− Xóa dòng cuối</button></div>
 </main></div>
 
@@ -253,9 +271,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <script>
 const KEY = "seal-tables-v1";
 const COLS = 8;                       // 0 container, 1 ISO, 2 seal, 3 vị trí, 4 cắt, 5 bấm, 6 loại hàng, 7 ghi chú
-const KIND = ["text","select","text","text","tick","tick","select","text"];
-const LABELS = ["Container","ISO","Seal","Vị trí","Cắt","Bấm","Loại hàng","Ghi chú"];
-const OPTS = {1:["20","40"], 6:["Hàng nhập","Hàng xuất"]};
+const KIND = ["text","select","text","text","tick","tick","select","select"];
+const LABELS = ["Container","ISO","Seal","Vị trí","Cắt","Bấm","Loại hàng","Khu vực"];
+const OPTS = {1:["20","40"], 6:["Hàng nhập","Hàng xuất"], 7:["Phú Hữu","Ter C"]};
 const W = [100,330,120,330,330,170,170,250,280];   // STT + 8 cột
 const NEW_ROWS = 5;       // số dòng của bảng mới
 
@@ -288,11 +306,11 @@ const blankRow = () => Array(COLS).fill("");
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 function newTable(date, area = "", rows){
   const id = uid();
-  return {id, date, area, created: Date.now(), updated: Date.now(),
+  return {id, date, area, staffName:"", staffId:"", created: Date.now(), updated: Date.now(),
           rows: rows || Array.from({length:NEW_ROWS}, blankRow)};
 }
 function normTable(t){
-  return {id:String(t.id), date:/^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : todayVN(), area:String(t.area||""),
+  return {id:String(t.id), date:/^\d{4}-\d{2}-\d{2}$/.test(t.date) ? t.date : todayVN(), area:String(t.area||""), staffName:String(t.staffName||""), staffId:String(t.staffId||""),
     created:+t.created||Date.now(), updated:+t.updated||Date.now(),
     rows:(Array.isArray(t.rows) && t.rows.length ? t.rows : [blankRow()])
       .map(r => Array.from({length:COLS}, (_,i) => String((r||[])[i] ?? "")))
@@ -324,7 +342,7 @@ function persist(){
 
 /* ---------- Lịch sử lùi/tiến (mỗi bảng một lịch sử) ---------- */
 const hist = new Map();
-const snap = t => JSON.stringify({date:t.date, area:t.area, rows:t.rows});
+const snap = t => JSON.stringify({date:t.date, area:t.area||"", staffName:t.staffName||"", staffId:t.staffId||"", rows:t.rows});
 function H(){
   let x = hist.get(state.active);
   if (!x){ x = {stack:[snap(cur())], idx:0}; hist.set(state.active, x); }
@@ -343,10 +361,12 @@ function commit(){
 }
 function updateSummary(){
   const t = cur(), cut = t.rows.filter(r => r[4]).length, seal = t.rows.filter(r => r[5]).length;
-  $("sArea").textContent = t.area.trim(); $("sCut").textContent = cut; $("sSeal").textContent = seal; $("sTotal").textContent = cut + seal;
+  $("sCut").textContent = cut; $("sSeal").textContent = seal; $("sTotal").textContent = cut + seal;
   $("sCont").textContent = t.rows.filter(r => r[0].trim()).length;
   $("sIn").textContent = t.rows.filter(r => r[6] === "Hàng nhập").length;
   $("sOut").textContent = t.rows.filter(r => r[6] === "Hàng xuất").length;
+  $("sPH").textContent = t.rows.filter(r => r[7] === "Phú Hữu").length;
+  $("sTC").textContent = t.rows.filter(r => r[7] === "Ter C").length;
 }
 function touch(now){        // gọi sau mỗi thay đổi dữ liệu
   cur().updated = Date.now(); persist(); updateSummary();
@@ -360,7 +380,7 @@ function syncBtns(){
 }
 function applySnap(s){
   const t = cur(), o = JSON.parse(s);
-  t.date = o.date; t.area = o.area; t.rows = o.rows;
+  t.date = o.date; t.area = o.area; t.staffName = o.staffName || ""; t.staffId = o.staffId || ""; t.rows = o.rows;
   t.updated = Date.now(); persist(); renderTable(true);
 }
 function undo(){ commit(); const x = H(); if (x.idx > 0){ x.idx--; applySnap(x.stack[x.idx]); } }
@@ -405,7 +425,7 @@ function buildRow(r, i){
       });
     } else if (kind === "select"){
       el = h("select");
-      el.setAttribute("aria-label", c === 1 ? `ISO dòng ${i+1}` : `Loại hàng dòng ${i+1}`);
+      el.setAttribute("aria-label", `${LABELS[c]} dòng ${i+1}`);
       el.add(new Option("", ""));
       OPTS[c].forEach(o => el.add(new Option(o, o)));
       if (val && !OPTS[c].includes(val)) el.add(Object.assign(new Option(val, val), {hidden:true})); // giữ giá trị lạ
@@ -434,7 +454,7 @@ function renderTable(keepFocus){
   const a = document.activeElement;
   const pos = keepFocus && fine() && a && a.dataset && a.dataset.r != null ? [+a.dataset.r, +a.dataset.c] : null;
   const t = cur(); H();                       // chốt mốc lịch sử trước khi sửa
-  $("dateIn").value = t.date; $("area").value = t.area; $("date").textContent = dateText(t.date);
+  $("dateIn").value = t.date; $("area").value = t.area; $("staffName").value = t.staffName || ""; $("staffId").value = t.staffId || ""; $("date").textContent = dateText(t.date);
   $("body").replaceChildren(...t.rows.map(buildRow));
   updateSummary(); syncBtns();
   if (pos) focusCell(...pos);
@@ -450,6 +470,7 @@ function createTable(){
 function duplicate(id){
   commit();
   const s = state.tables[id], t = newTable(todayVN(), s.area, s.rows.map(r => [...r]));
+  t.staffName = s.staffName; t.staffId = s.staffId;
   state.tables[t.id] = t; state.active = t.id; persist(); renderTable(); $("mgr").close();
 }
 function deleteTable(id){
@@ -468,7 +489,7 @@ function arm(btn, fn){            // bấm 2 lần để xóa
 /* ---------- Hộp quản lý bảng ---------- */
 function renderMgr(){
   const q = norm($("q").value.trim()), box = $("list");
-  const list = sorted().filter(t => !q || norm([t.date, dmy(t.date), t.area, ...t.rows.map(r => r[0])].join(" ")).includes(q));
+  const list = sorted().filter(t => !q || norm([t.date, dmy(t.date), t.area, t.staffName, t.staffId, ...t.rows.map(r => r[0])].join(" ")).includes(q));
   box.replaceChildren();
   if (!list.length){ box.append(h("p", {className:"empty", textContent:"Không có bảng phù hợp."})); return; }
   let last = "";
@@ -512,6 +533,8 @@ $("bkFile").onchange = async () => {
 
 /* ---------- Sự kiện chung ---------- */
 $("area").addEventListener("input", () => { cur().area = $("area").value; touch(false); });
+$("staffName").addEventListener("input", () => { cur().staffName = $("staffName").value; touch(false); });
+$("staffId").addEventListener("input", () => { cur().staffId = $("staffId").value; touch(false); });
 $("dateIn").addEventListener("change", () => {
   if (!$("dateIn").value){ $("dateIn").value = cur().date; return; }
   cur().date = $("dateIn").value; $("date").textContent = dateText(cur().date); touch(true);
@@ -529,8 +552,8 @@ addEventListener("storage", e => { if (e.key === KEY){ state = load(); hist.clea
 
 /* ---------- Xuất ảnh (vẽ bằng canvas) ---------- */
 function drawImage(){
-  const t = cur(), M = 40, HEAD = 70, ROW = 65, TOP = 260;
-  const width = W.reduce((a,b) => a+b) + M*2, SUM_Y = TOP + HEAD*2 + ROW*t.rows.length + 90, height = SUM_Y + HEAD + ROW*4 + M;
+  const t = cur(), M = 40, HEAD = 70, ROW = 65, TOP = 300;
+  const width = W.reduce((a,b) => a+b) + M*2, SUM_Y = TOP + HEAD*2 + ROW*t.rows.length + 90, BAR = 84, GAP = 26, BOX_Y = SUM_Y + BAR + GAP, height = BOX_Y + 64 + ROW*3 + M;
   const cv = h("canvas", {width, height}), g = cv.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0,0,width,height);
   g.textBaseline = "middle"; g.strokeStyle = "#000"; g.lineWidth = 3;
@@ -543,12 +566,21 @@ function drawImage(){
   };
   text(dateText(t.date), width-M-100, 55, 30, "italic", undefined, "right");
   text("DANH SÁCH CONTAINER CẮT/BẤM SEAL", width/2, 140, 46, "bold");
-  text("Tại khu vực: " + (t.area.trim() || "………………………………"), width/2, 210, 33, "bold", width-M*2);
+  // Hàng thông tin: 3 cột, nhãn đậm + đường chấm để điền
+  const WT = W.reduce((a,b) => a+b), colW = WT/3;
+  [["Tại khu vực:", t.area], ["Tên nhân viên:", t.staffName], ["Mã công nhân:", t.staffId]].forEach(([lb, v], i) => {
+    const x = M + colW*i, y = 230;
+    g.font = 'bold 32px "Times New Roman", Tinos, serif';
+    const lw = g.measureText(lb).width, vx = x + lw + 14, vw = colW - 50 - lw - 14;
+    text(lb, x, y, 32, "bold", undefined, "left");
+    g.save(); g.setLineDash([1,8]); g.lineCap = "round"; g.lineWidth = 3; g.beginPath(); g.moveTo(vx, y+22); g.lineTo(vx+vw, y+22); g.stroke(); g.restore();
+    text((v || "").trim(), vx+4, y, 32, "bold", vw-8, "left");
+  });
   const X = W.reduce((a,w) => [...a, a.at(-1)+w], [M]);
   ["STT","CONTAINER","ISO","SEAL","VỊ TRÍ"].forEach((s,i) => cell(X[i],TOP,W[i],HEAD*2,s,true));
   cell(X[5],TOP,W[5]+W[6],HEAD,"TÁC NGHIỆP",true);
   cell(X[5],TOP+HEAD,W[5],HEAD,"Cắt",true); cell(X[6],TOP+HEAD,W[6],HEAD,"Bấm",true);
-  cell(X[7],TOP,W[7],HEAD*2,"LOẠI HÀNG",true); cell(X[8],TOP,W[8],HEAD*2,"GHI CHÚ",true);
+  cell(X[7],TOP,W[7],HEAD*2,"LOẠI HÀNG",true); cell(X[8],TOP,W[8],HEAD*2,"KHU VỰC",true);
   t.rows.forEach((r,i) => [i+1, ...r].forEach((s,k) => {
     const x = X[k], y = TOP+HEAD*2+ROW*i;
     if (k === 5 || k === 6){
@@ -556,18 +588,26 @@ function drawImage(){
       if (s){ const cx = x+W[k]/2, cy = y+ROW/2; g.lineWidth = 6; g.beginPath(); g.moveTo(cx-16,cy); g.lineTo(cx-5,cy+13); g.lineTo(cx+18,cy-14); g.stroke(); g.lineWidth = 3; }
     } else cell(x,y,W[k],ROW,String(s),false);
   }));
-  // Bảng tổng kết
+  // Tổng kết: thanh tổng + 3 khối (Tác nghiệp, Loại hàng, Khu vực)
   const cut = t.rows.filter(r => r[4]).length, seal = t.rows.filter(r => r[5]).length;
-  const SW = [620,220,220,220], sx0 = (width - SW.reduce((a,b) => a+b)) / 2;
+  const cnt = (c, v) => t.rows.filter(r => r[c] === v).length;
+  const BW = 640, BG = 40, bx0 = (width - (BW*3 + BG*2)) / 2, TW = BW*3 + BG*2;
   text("TỔNG KẾT", width/2, SUM_Y - 40, 38, "bold");
-  const SX = SW.reduce((a,w) => [...a, a.at(-1)+w], [sx0]);
-  ["Khu vực","SL cắt","SL bấm","Tổng SL"].forEach((s,i) => cell(SX[i],SUM_Y,SW[i],HEAD,s,true));
-  [t.area.trim(), cut, seal, cut+seal].forEach((s,i) => { g.strokeRect(SX[i],SUM_Y+HEAD,SW[i],ROW); text(String(s), SX[i]+SW[i]/2, SUM_Y+HEAD+ROW/2, 32, "bold", SW[i]-16); });
-  const cnt = v => t.rows.filter(r => r[6] === v).length;
-  [["Tổng SL Container", t.rows.filter(r => r[0].trim()).length], ["SL hàng nhập", cnt("Hàng nhập")], ["SL hàng xuất", cnt("Hàng xuất")]].forEach(([lb, v], k) => {
-    const y = SUM_Y + HEAD + ROW*(k+1);
-    cell(SX[0], y, SW[0]+SW[1]+SW[2], ROW, lb, true);
-    g.strokeRect(SX[3], y, SW[3], ROW); text(String(v), SX[3]+SW[3]/2, y+ROW/2, 32, "bold");
+  g.fillStyle = "#daeaf7"; g.fillRect(bx0, SUM_Y, TW, BAR); g.strokeRect(bx0, SUM_Y, TW, BAR);
+  text("Tổng SL Container", bx0+30, SUM_Y+BAR/2, 36, "bold", undefined, "left");
+  text(String(t.rows.filter(r => r[0].trim()).length), bx0+TW-30, SUM_Y+BAR/2, 44, "bold", undefined, "right");
+  [["Tác nghiệp", [["SL cắt", cut], ["SL bấm", seal], ["Tổng (cắt + bấm)", cut+seal]]],
+   ["Loại hàng",  [["Hàng nhập", cnt(6,"Hàng nhập")], ["Hàng xuất", cnt(6,"Hàng xuất")]]],
+   ["Khu vực",    [["Phú Hữu", cnt(7,"Phú Hữu")], ["Ter C", cnt(7,"Ter C")]]]
+  ].forEach(([title, items], b) => {
+    const x = bx0 + (BW + BG)*b;
+    cell(x, BOX_Y, BW, 64, title, true);
+    items.forEach(([lb, v], k) => {
+      const y = BOX_Y + 64 + ROW*k;
+      g.strokeRect(x, y, BW*0.68, ROW); g.strokeRect(x+BW*0.68, y, BW*0.32, ROW);
+      text(lb, x+24, y+ROW/2, 30, "", BW*0.68-40, "left");
+      text(String(v), x+BW*0.68+BW*0.16, y+ROW/2, 34, "bold");
+    });
   });
   return cv;
 }
